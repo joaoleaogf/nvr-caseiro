@@ -1,0 +1,3 @@
+# ferramentas de teste e migracao: rodam daqui, nao vao para o site publico
+scripts/
+node_modules/

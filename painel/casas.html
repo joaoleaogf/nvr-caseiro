@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/hub.css">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <title>Minhas casas · Câmeras de casa</title>
+</head>
+<body data-pagina="casas">
+  <header class="topo">
+    <p class="marca">Câmeras de casa</p>
+    <div class="quem">
+      <span id="avatar" class="avatar" aria-hidden="true"></span>
+      <span id="email" class="email"></span>
+      <button type="button" id="btnSair" class="btn btn-texto">Sair</button>
+    </div>
+  </header>
+
+  <main class="largura">
+    <!-- lista -->
+    <section id="vistaLista">
+      <div class="cabeca">
+        <h2>Minhas casas</h2>
+        <button type="button" id="btnNova" class="btn btn-lamp">+ Nova casa</button>
+      </div>
+      <form id="formNova" class="painel" hidden>
+        <h3>Nova casa</h3>
+        <div class="linha">
+          <label class="cresce">Nome<input name="nome" maxlength="60" placeholder="Casa, Rep da Rua X, Sítio…" required></label>
+          <button type="submit" class="btn btn-lamp">Criar</button>
+          <button type="button" id="btnNovaCancelar" class="btn btn-texto">Cancelar</button>
+        </div>
+      </form>
+      <div id="listaCasas" class="lista-casas"></div>
+    </section>
+
+    <!-- uma casa -->
+    <section id="vistaCasa" hidden>
+      <button type="button" id="btnVoltar" class="btn btn-texto voltar">← Minhas casas</button>
+      <div class="cabeca">
+        <h2 id="casaNome"></h2>
+        <a id="btnAbrir" class="btn btn-lamp" href="/">Abrir câmeras</a>
+      </div>
+      <p id="casaSemAgente" class="aviso" hidden>Esta casa ainda não tem um gravador ligado. Quem é dono informa o endereço dele em <b>Configurações</b>, abaixo.</p>
+
+      <div class="painel">
+        <h3>Quem tem acesso</h3>
+        <div id="membros"></div>
+      </div>
+
+      <form id="formConvite" class="painel" hidden>
+        <h3>Convidar alguém</h3>
+        <p class="aviso"><b>Sem e-mail, vira um link de grupo:</b> todo mundo que abrir entra, até vencer (7 dias) ou você cancelar — é o jeito de mandar no grupo da casa. Se o link vazar, quem abrir também entra: você vê quem entrou em "Quem tem acesso" e tira com um clique. <b>Com e-mail</b>, o link só serve para aquela conta Google.</p>
+        <div class="linha">
+          <label class="cresce">E-mail do Google (opcional)<input name="email" type="email" inputmode="email" autocomplete="off" placeholder="em branco = link para o grupo"></label>
+          <label>Papel<select name="papel">
+            <option value="morador">Morador — vê tudo</option>
+            <option value="convidado">Convidado — só o ao vivo</option>
+            <option value="dono">Dono — também administra</option>
+          </select></label>
+          <button type="submit" class="btn btn-lamp">Gerar convite</button>
+        </div>
+        <div id="novoConvite" hidden></div>
+        <div id="pendentes"></div>
+      </form>
+
+      <form id="formConfig" class="painel" hidden>
+        <h3>Configurações</h3>
+        <label>Nome da casa<input name="nome" maxlength="60" required></label>
+        <label>Endereço do gravador<input name="agenteUrl" type="url" inputmode="url" placeholder="https://nvr.exemplo.com.br" spellcheck="false"></label>
+        <p class="aviso pequeno">Por enquanto, o endereço do túnel do gravador desta casa. Em breve o próprio gravador se apresenta ao ser instalado.</p>
+        <div class="linha">
+          <button type="submit" class="btn">Salvar</button>
+          <a id="btnVincular" class="btn" href="#" hidden>Vincular o gravador a esta casa</a>
+        </div>
+        <p id="avisoVincular" class="aviso pequeno" hidden>Uma vez só: leva você ao gravador, que passa a aceitar o login do Google de quem é desta casa — sem a senha dele. Ele vai pedir a senha uma última vez para confirmar que é você.</p>
+      </form>
+
+      <div class="painel zona-perigo">
+        <h3>Sair ou excluir</h3>
+        <div class="linha">
+          <button type="button" id="btnSairCasa" class="btn btn-perigo">Sair desta casa</button>
+          <button type="button" id="btnExcluir" class="btn btn-perigo" hidden>Excluir a casa</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <p id="toast" class="toast" role="status" hidden></p>
+  <script type="module" src="/hub-ui.js"></script>
+</body>
+</html>

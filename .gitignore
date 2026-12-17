@@ -1,0 +1,19 @@
+# Segredos (senha das cameras) - NUNCA versionar
+config.cmd
+web/nvr.config.json
+web/nvr.config.json.tmp
+
+# Binarios do ffmpeg/go2rtc e o modelo de deteccao (instale/baixe na maquina)
+bin/
+*.onnx
+
+# o detector (onnxruntime-node) e a unica dependencia npm, e e opcional
+node_modules/
+
+# Gravacoes e logs
+recordings/
+*.mkv
+*.log
+
+# gerado pelo painel a partir do nvr.config.json (contem senhas)
+go2rtc.yaml

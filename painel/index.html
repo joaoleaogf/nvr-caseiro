@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Câmeras de casa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/ajustes.css">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <form id="loginForm" class="login-box glass">
+      <h1 class="brand">Câmeras de casa</h1>
+      <label class="field" for="password">Senha do painel</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-lamp">Entrar</button>
+      <p id="loginError" class="form-error" role="alert"></p>
+      <!-- servido pelo gravador vinculado a uma casa: entra com a conta Google pelo hub -->
+      <div id="loginHub" class="login-hub" hidden>
+        <span class="field">ou</span>
+        <a id="btnLoginGoogle" class="btn btn-google" href="#">Entrar com Google</a>
+      </div>
+    </form>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <!-- o vídeo ocupa a tela toda; tudo o mais flutua por cima -->
+    <div class="stage" id="stage">
+      <video id="liveVideo" class="feed" playsinline muted autoplay></video>
+      <video id="recVideo" class="feed" playsinline hidden></video>
+      <img id="scrubFrame" class="feed scrub" alt="" hidden>
+      <p id="stageMsg" class="stage-msg" hidden></p>
+      <!-- todas as cameras de uma vez (ate 4, em SD); tocar numa abre so ela -->
+      <div id="mosaico" class="mosaico" hidden></div>
+    </div>
+
+    <div class="hud" id="hud">
+      <div class="bar bar-top">
+        <div class="bar-esq">
+          <!-- volta as casas: sempre a vista, inclusive para convidado (que nao tem a aba Alertas) -->
+          <a id="btnCasas" class="glass pill casas-btn" href="/casas" aria-label="Minhas casas" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>
+            <span id="btnCasasNome"></span>
+          </a>
+          <p id="recStatus" class="glass pill status" aria-live="polite"><span id="recStatusText"></span></p>
+        </div>
+        <nav class="glass seg tabs" role="tablist" aria-label="Seções">
+          <button type="button" role="tab" id="tabLive" aria-controls="viewLive" aria-selected="true">Ao vivo</button>
+          <button type="button" role="tab" id="tabRec" aria-controls="viewRec" aria-selected="false">Gravações</button>
+          <button type="button" role="tab" id="tabAlerts" aria-controls="viewAlerts" aria-selected="false">Alertas <span id="alertBadge" class="badge" hidden></span></button>
+          <!-- so para o dono: configuracao em pagina propria, fora do caminho de quem so assiste -->
+          <button type="button" role="tab" id="tabAjustes" class="tab-ajustes" aria-controls="viewAjustes" aria-selected="false" aria-label="Ajustes" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.4l2.1 1.2M17.7 15.4l2.1 1.2M4.2 16.6l2.1-1.2M17.7 8.6l2.1-1.2"/></svg><span class="tab-rotulo">Ajustes</span></button>
+        </nav>
+      </div>
+
+      <!-- ---------------- ao vivo ---------------- -->
+      <section id="viewLive" class="layer" role="tabpanel" aria-labelledby="tabLive">
+        <div id="camRail" class="rail" aria-label="Câmeras"></div>
+
+        <div id="ptzPanel" class="glass panel panel-ptz" hidden>
+          <span class="panel-name" id="ptzLabel">Mover câmera</span>
+          <div class="dpad" role="group" aria-labelledby="ptzLabel">
+            <button type="button" data-ptz="DirectionUp" aria-label="Para cima"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+            <button type="button" data-ptz="DirectionLeft" aria-label="Para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" data-ptz="DirectionRight" aria-label="Para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button type="button" data-ptz="DirectionDown" aria-label="Para baixo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+          </div>
+        </div>
+
+        <div id="setPanel" class="glass panel panel-set" hidden>
+          <div class="control" id="lightBox">
+            <span class="panel-name" id="lightLabel">Luz branca</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="lightLabel">
+              <button type="button" role="radio" data-light="Auto" aria-checked="false">Automática</button>
+              <button type="button" role="radio" data-light="KeepOpen" aria-checked="false">Acesa</button>
+              <button type="button" role="radio" data-light="Close" aria-checked="false">Apagada</button>
+            </div>
+            <label class="slider">Brilho <input type="range" id="brightness" min="0" max="100" step="5"><output id="brightnessOut"></output></label>
+          </div>
+          <div class="control" id="volumeBox">
+            <label class="slider"><span class="panel-name">Alto-falante</span> <input type="range" id="volume" min="0" max="100" step="5"><output id="volumeOut"></output></label>
+          </div>
+          <div class="control control-danger">
+            <button type="button" id="btnReboot" class="btn btn-quiet">Reiniciar câmera</button>
+          </div>
+          <p id="noControls" class="hint" hidden>Esta câmera só envia vídeo: movimento, luz e alto-falante não estão disponíveis.</p>
+        </div>
+
+        <div class="dockrow">
+          <div class="glass dock">
+            <span class="dock-name" id="camName"></span>
+            <button type="button" id="btnQuality" class="ico ico-text" aria-pressed="false" aria-label="Qualidade">SD</button>
+            <button type="button" id="btnSound" class="ico" aria-pressed="false" aria-label="Ligar som">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path class="mute-on" d="M16 9l5 6M21 9l-5 6"/><path class="mute-off" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>
+            </button>
+            <button type="button" id="btnPhoto" class="ico" aria-label="Salvar foto">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 014.5 7h2L8 5h8l1.5 2h2A1.5 1.5 0 0121 8.5v9A1.5 1.5 0 0119.5 19h-15A1.5 1.5 0 013 17.5v-9z"/><circle cx="12" cy="13" r="3.4"/></svg>
+            </button>
+            <button type="button" id="btnPtz" class="ico" aria-pressed="false" aria-label="Mover câmera">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 2.8h-5zM12 20l-2.5-2.8h5zM4 12l2.8-2.5v5zM20 12l-2.8 2.5v-5z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2.2"/></svg>
+            </button>
+            <button type="button" id="btnSet" class="ico" aria-pressed="false" aria-label="Luz e som da câmera">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
+            </button>
+            <button type="button" id="btnMosaico" class="ico" aria-pressed="false" aria-label="Todas as câmeras">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+            </button>
+            <button type="button" id="btnFit" class="ico" aria-pressed="false" aria-label="Preencher a tela">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg>
+            </button>
+          </div>
+          <button type="button" id="btnTalk" class="glass talk" aria-describedby="talkHint" aria-label="Segure para falar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a3 3 0 013 3V11a3 3 0 01-6 0V7.5a3 3 0 013-3z"/><path d="M6.5 11a5.5 5.5 0 0011 0M12 16.5V20"/></svg>
+            <span class="talk-label">Falar</span>
+          </button>
+        </div>
+        <p id="talkHint" class="hint hint-bottom"></p>
+      </section>
+
+      <!-- ---------------- gravações ---------------- -->
+      <section id="viewRec" class="layer" role="tabpanel" aria-labelledby="tabRec" hidden>
+        <div id="recCams" class="glass seg chips" role="radiogroup" aria-label="Câmera"></div>
+
+        <div id="filesPanel" class="glass files" hidden>
+          <div class="files-head">
+            <span class="panel-name">Arquivos</span>
+            <button type="button" id="btnFilesClose" class="ico" aria-label="Fechar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <div id="recList" class="rec-list"></div>
+        </div>
+
+        <div class="glass timeline" id="timeline">
+          <div class="tl-head">
+            <button type="button" id="btnPlay" class="ico" aria-label="Tocar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-on" d="M8 5l11 7-11 7V5z" fill="currentColor" stroke="none"/><path class="play-off" d="M9 5v14M15 5v14"/></svg>
+            </button>
+            <button type="button" id="btnVel" class="ico ico-text vel" aria-label="Velocidade 1×, toque para acelerar">1×</button>
+            <span class="tl-clock" id="tlClock">--:--:--</span>
+            <span class="tl-day" id="tlDay"></span>
+            <span class="tl-grow"></span>
+            <button type="button" id="btnDayPrev" class="ico" aria-label="Dia anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" id="btnDayNext" class="ico" aria-label="Dia seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+            <button type="button" id="btnNow" class="ico ico-text" aria-label="Ir para o mais recente">Agora</button>
+            <button type="button" id="btnZoomOut" class="ico ico-text" aria-label="Menos zoom">−</button>
+            <span class="tl-zoom" id="tlZoom"></span>
+            <button type="button" id="btnZoomIn" class="ico ico-text" aria-label="Mais zoom">+</button>
+            <button type="button" id="btnFiles" class="ico" aria-pressed="false" aria-label="Lista de arquivos">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+            </button>
+          </div>
+          <div class="tl-strip" id="tlStrip" role="slider" tabindex="0"
+               aria-label="Linha do tempo das gravações" aria-valuetext="">
+            <div class="tl-track" id="tlTrack"></div>
+            <div class="tl-ruler" id="tlRuler"></div>
+            <div class="tl-head-line" aria-hidden="true"></div>
+          </div>
+          <p id="tlEmpty" class="tl-empty" hidden></p>
+        </div>
+      </section>
+    </div>
+
+      <!-- ---------------- alertas ---------------- -->
+      <section id="viewAlerts" class="layer" role="tabpanel" aria-labelledby="tabAlerts" hidden>
+        <div class="glass casa" id="casa">
+          <div class="casa-topo">
+            <span class="panel-name">Em casa agora<span id="casaAtual"></span></span>
+            <a class="ico ico-text" id="linkCasas" href="/casas">Casas</a>
+          </div>
+          <div id="casaPessoas" class="casa-pessoas"></div>
+        </div>
+
+        <div class="glass saude" id="saudeBox" hidden>
+          <span class="panel-name">Câmeras</span>
+          <div id="saudeCams" class="saude-cams"></div>
+          <p id="saudeResumo" class="hint saude-resumo"></p>
+        </div>
+
+        <div class="glass avisos" id="avisosBox">
+          <div class="avisos-head">
+            <span class="panel-name">Avisos neste aparelho</span>
+            <div class="avisos-botoes">
+              <button type="button" id="btnInstalar" class="btn btn-lamp" hidden>Instalar app</button>
+              <button type="button" id="btnPush" class="btn">Ativar</button>
+            </div>
+          </div>
+          <p id="pushHint" class="hint"></p>
+        </div>
+
+        <div class="glass alert-feed" id="feed">
+          <div class="alert-feed-head">
+            <span class="panel-name" id="feedTitulo">Últimos alertas</span>
+            <!-- "Tudo" é a auditoria: a mesma lista sem a triagem, com o motivo de cada corte -->
+            <div class="seg seg-mini" id="feedModo" role="tablist" aria-label="O que mostrar">
+              <button type="button" role="tab" data-modo="alertas" aria-selected="true">Alertas</button>
+              <button type="button" role="tab" data-modo="tudo" aria-selected="false">Tudo <span id="feedFiltrados" class="badge badge-mudo" hidden></span></button>
+            </div>
+          </div>
+          <p id="feedNota" class="hint feed-nota" hidden></p>
+          <div id="feedList" class="alert-feed-list"></div>
+        </div>
+
+        <p id="disco" class="disco"></p>
+      </section>
+
+      <!-- ---------------- ajustes (so dono; montado por ajustes.js) ---------------- -->
+      <section id="viewAjustes" class="layer" role="tabpanel" aria-labelledby="tabAjustes" hidden></section>
+  </div>
+
+  <p id="toast" class="toast" role="status" hidden></p>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

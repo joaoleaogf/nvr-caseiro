@@ -1,0 +1,23 @@
+{
+  "outBase": "C:\\CameraGravacoes",
+  "ffmpeg": "C:\\CameraGravacoes\\bin\\ffmpeg.exe",
+  "ffprobe": "C:\\CameraGravacoes\\bin\\ffprobe.exe",
+  "retentionDays": 7,
+  "minFreeGB": 15,
+  "thumbCacheMB": 512,
+  "segmentSeconds": 3600,
+  "port": 8080,
+  "password": "",
+  "recordOnStart": true,
+  "cameras": [
+    {
+      "id": "cam1",
+      "name": "Garagem",
+      "ip": "192.168.1.50",
+      "user": "admin",
+      "pass": "SUA_SENHA",
+      "recordStream": 1,
+      "liveStream": 1
+    }
+  ]
+}

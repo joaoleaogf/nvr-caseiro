@@ -1,0 +1,17 @@
+{
+  "name": "camera-nvr-web",
+  "version": "1.0.0",
+  "description": "Painel web para o NVR caseiro (grava, retencao, ao vivo, alertas de pessoa, presenca e avisos no celular). Node puro; o detector e a unica dependencia, e opcional.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "optionalDependencies": {
+    "onnxruntime-node": "^1.19.2"
+  }
+}

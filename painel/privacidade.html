@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="/hub.css">
+  <title>Privacidade · Câmeras de casa</title>
+</head>
+<body>
+  <main class="texto-legal">
+    <p><a href="/entrar">← Câmeras de casa</a></p>
+    <h1>Política de privacidade</h1>
+    <p class="muted">Atualizada em 18 de setembro de 2026.</p>
+
+    <p>O <b>Câmeras de casa</b> é um sistema de código aberto (<a href="https://github.com/joaoleaogf/nvr-caseiro">github.com/joaoleaogf/nvr-caseiro</a>) para ver as câmeras de uma casa pela internet. Ele tem duas partes, e elas tratam dados de jeitos muito diferentes:</p>
+    <ul>
+      <li><b>O gravador</b> fica num computador <b>dentro de cada casa</b>, controlado por quem é dono dela. É ele que grava o vídeo, detecta pessoas e guarda os alertas.</li>
+      <li><b>O site</b> (<code>cameras.exemplo.com.br</code>) só faz o login e diz quem pode ver cada casa.</li>
+    </ul>
+
+    <h2>O vídeo nunca passa por este site</h2>
+    <p>Imagens, gravações, fotos de alertas e a lista de quem está em casa ficam no gravador de cada casa. Quando você assiste, elas vão do gravador para o seu aparelho pelo túnel da casa (veja Cloudflare, abaixo) — este site não recebe, não guarda e não consegue ver nada disso.</p>
+
+    <h2>O que este site guarda</h2>
+    <ul>
+      <li><b>Da sua conta Google:</b> nome, e-mail, foto de perfil e o identificador da conta. Nada mais: não pedimos acesso a e-mails, contatos, arquivos ou qualquer outro dado do Google.</li>
+      <li><b>As casas de que você participa</b> e o seu papel em cada uma (dono, morador ou convidado).</li>
+      <li><b>Convites:</b> o e-mail de quem foi convidado e o papel. Apagados quando vencem sem ser aceitos (7 dias), ou 30 dias depois de aceitos.</li>
+      <li><b>Sessões de login:</b> uma versão embaralhada (hash) do código da sessão e o navegador usado, apagadas quando vencem (30 dias) ou quando você sai. O código em si fica só no cookie do seu navegador.</li>
+    </ul>
+
+    <h2>Para que</h2>
+    <p>Só para saber quem é você e quais casas você pode ver. Não há anúncios, não há rastreamento, não há ferramenta de análise de uso, e os dados não são vendidos nem compartilhados com ninguém.</p>
+
+    <h2>Cookies</h2>
+    <ul>
+      <li><code>hub_sessao</code> — mantém você conectado (até 30 dias).</li>
+      <li><code>hub_oauth</code> — existe só durante o login com o Google (10 minutos).</li>
+    </ul>
+    <p>O gravador da casa usa o seu próprio cookie de sessão (<code>nvr_session</code>, até 2 horas).</p>
+
+    <h2>Quem mais participa</h2>
+    <ul>
+      <li><b>Google</b> — o login.</li>
+      <li><b>Vercel</b> — hospeda este site.</li>
+      <li><b>Neon</b> — o banco de dados, em São Paulo.</li>
+      <li><b>Cloudflare</b> — o túnel que leva do seu aparelho até o gravador da casa. O vídeo vai criptografado (HTTPS) do seu aparelho até a Cloudflare e dela até o gravador; como em qualquer túnel desse tipo, a Cloudflare tem acesso técnico ao tráfego no meio do caminho.</li>
+    </ul>
+
+    <h2>Seus direitos (LGPD)</h2>
+    <p>Você pode sair de qualquer casa pelo próprio site, a qualquer momento. Para ver, corrigir ou apagar os seus dados — inclusive a conta inteira —, escreva para <a id="contato" href="mailto:contato@exemplo.com.br">contato@exemplo.com.br</a>. O dono de cada casa decide sobre o que o gravador dela registra.</p>
+
+    <h2>Câmeras e as pessoas filmadas</h2>
+    <p>Quem instala o gravador é responsável por avisar e obter o acordo de quem mora na casa ou é filmado por ela.</p>
+  </main>
+</body>
+</html>
